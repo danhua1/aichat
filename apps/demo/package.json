@@ -1,0 +1,20 @@
+{
+  "name": "@langchain-demo/demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "DOTENV_CONFIG_PATH=../../.env tsx src/demo.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@langchain-demo/ai-core": "workspace:*",
+    "@langchain/core": "^0.3.80",
+    "dotenv": "^16.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.1",
+    "tsx": "^4.20.3",
+    "typescript": "^5.9.3"
+  }
+}

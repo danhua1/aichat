@@ -1,7 +1,8 @@
+import "dotenv/config";
 import { StringOutputParser } from "@langchain/core/output_parsers";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { RunnableSequence } from "@langchain/core/runnables";
-import { createModel, getModelName } from "./chat";
+import { createModel, getModelName } from "@langchain-demo/ai-core";
 
 function printSection(title: string) {
   console.log(`\n=== ${title} ===`);

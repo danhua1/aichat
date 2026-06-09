@@ -1,50 +1,155 @@
-# LangChain TypeScript DeepSeek Demo
+# LangChain pnpm Workspace Monorepo
 
-## What it shows
+这是一个基于 `pnpm workspace` 的 TypeScript Monorepo，用来演示 LangChain + DeepSeek 的多种运行形态：React 前端、Node API、CLI demo，以及前后端共享契约与服务端 AI 核心封装。
 
-- PromptTemplate + model chaining
-- System + human multi-message prompts
-- A two-step runnable sequence
-- A React + Vite + Ant Design chat UI with multi-turn conversation
+## 项目结构
 
-## Run the CLI demo
-
-```bash
-npm install
-npm run demo
+```text
+langchain/
+├─ apps/
+│  ├─ web/                 # React + Vite + Ant Design 前端
+│  ├─ api/                 # Node HTTP API
+│  └─ demo/                # CLI 示例
+├─ packages/
+│  ├─ shared/              # 共享类型、DTO、路由常量
+│  └─ ai-core/             # 服务端 AI / LangChain / DeepSeek 封装
+├─ docs/
+│  └─ pnpm-workspace-migration.md
+├─ pnpm-workspace.yaml
+├─ tsconfig.base.json
+├─ tsconfig.json
+└─ README.md
 ```
 
-## Run the React chat UI
+## 包职责
 
-Start the API server:
+### `apps/web`
 
-```bash
-npm run api
-```
+负责浏览器端 UI：
 
-In another terminal, start Vite:
+- React 页面
+- 多轮消息展示
+- 调用 `/api/chat`
+- 不直接接触密钥和 LangChain SDK
 
-```bash
-npm run dev
-```
+### `apps/api`
 
-Then open `http://localhost:5173` in your browser.
+负责本地 API：
 
-## Required env
+- `GET /health`
+- `POST /api/chat`
+- 请求解析与基础校验
+- 调用 `@langchain-demo/ai-core`
+
+### `apps/demo`
+
+负责命令行示例：
+
+- Prompt chain
+- System + human message 模式
+- Two-step runnable sequence
+
+### `packages/shared`
+
+负责前后端共享契约：
+
+- `ChatMessage`
+- `ChatRequest`
+- `ChatResponse`
+- `ErrorResponse`
+- `API_ROUTES`
+
+### `packages/ai-core`
+
+负责服务端 AI 核心能力：
+
+- `getModelName()`
+- `createModel()`
+- `toLangChainMessages()`
+- `chat()`
+
+## 运行要求
+
+根目录 `.env`：
 
 ```env
 DEEPSEEK_API_KEY=your_api_key
 DEEPSEEK_MODEL=deepseek-v4-pro
 ```
 
-`DEEPSEEK_MODEL` is optional and defaults to `deepseek-v4-pro`.
+`DEEPSEEK_MODEL` 可选，默认值为 `deepseek-v4-pro`。
 
-## Notes
+## 安装依赖
 
-- This project uses LangChain's documented OpenAI-compatible DeepSeek pattern via `@langchain/openai`
-- DeepSeek base URL is `https://api.deepseek.com`
-- The React page keeps conversation history in client state and sends it to the local `/api/chat` endpoint on each turn
+```bash
+pnpm install
+```
 
-## Additional docs
+## 常用命令
 
-- [Logic steps](./LOGIC_STEPS.md)
+### 启动前端
+
+```bash
+pnpm dev
+```
+
+默认地址：`http://localhost:5173`
+
+### 启动 API
+
+```bash
+pnpm api
+```
+
+默认以 `PORT=3000` 运行，便于配合前端 Vite 代理。
+
+### 同时启动前端和 API
+
+```bash
+pnpm dev:all
+```
+
+### 运行 CLI demo
+
+```bash
+pnpm demo
+```
+
+### 构建前端
+
+```bash
+pnpm build
+```
+
+### 本地预览前端构建产物
+
+```bash
+pnpm preview
+```
+
+### 类型检查
+
+```bash
+pnpm typecheck
+```
+
+## 调用链
+
+1. 浏览器页面在 `apps/web` 收集用户输入
+2. 前端把历史消息发送到 `/api/chat`
+3. `apps/api` 解析请求并补充 system 提示词
+4. `apps/api` 调用 `packages/ai-core`
+5. `packages/ai-core` 使用 LangChain + DeepSeek 获取回复
+6. API 返回 `{ reply }`
+7. 前端将回复追加到消息列表
+
+## Legacy 页面
+
+旧版静态页面已保留为 legacy demo：
+
+- `http://localhost:5173/legacy/index.html`
+
+## 相关文档
+
+- [迁移说明](./docs/pnpm-workspace-migration.md)
+- [页面逻辑说明](./LOGIC_STEPS.md)

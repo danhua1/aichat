@@ -114,16 +114,15 @@
       const inputEl = document.getElementById("input");
       const sendEl = document.getElementById("send");
       const statusEl = document.getElementById("status");
-      const history = [
-        {
-          role: "assistant",
-          content: "你好，我已经连接到 LangChain + DeepSeek。你可以连续提问，我会结合上下文回答。",
-        },
-      ];
+      const introMessage = {
+        role: "assistant",
+        content: "你好，我已经连接到 LangChain + DeepSeek。你可以连续提问，我会结合上下文回答。",
+      };
+      const history = [];
 
       function renderMessages() {
         messagesEl.innerHTML = "";
-        for (const message of history) {
+        for (const message of [introMessage, ...history]) {
           const item = document.createElement("div");
           item.className = `message ${message.role}`;
           item.textContent = message.content;
@@ -143,9 +142,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              messages: history
-                .filter((message) => message.role !== "assistant" || message !== history[0])
-                .map(({ role, content }) => ({ role, content })),
+              messages: history,
             }),
           });
 

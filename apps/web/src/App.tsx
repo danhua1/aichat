@@ -1,29 +1,19 @@
 import { Alert, App as AntdApp, Button, Card, Flex, Input, Layout, Space, Spin, Typography } from "antd";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { API_ROUTES, type ChatMessage, type ChatRequest, type ChatRequestMessage, type ChatResponse, type ErrorResponse } from "@langchain-demo/shared";
 
-type ChatMessage = {
-  role: "user" | "assistant";
-  content: string;
+const introMessage: ChatMessage = {
+  role: "assistant",
+  content: "你好，我已经连接到 LangChain + DeepSeek。请输入你的问题，我们可以进行多轮对话。",
 };
 
-const initialMessages: ChatMessage[] = [
-  {
-    role: "assistant",
-    content: "你好，我已经连接到 LangChain + DeepSeek。请输入你的问题，我们可以进行多轮对话。",
-  },
-];
-
 export function App() {
-  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+  const [messages, setMessages] = useState<ChatRequestMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
-
-  const payloadMessages = useMemo(
-    () => messages.filter((message, index) => !(index === 0 && message.role === "assistant")),
-    [messages]
-  );
+  const displayedMessages: ChatMessage[] = [introMessage, ...messages];
 
   async function sendMessage() {
     const content = input.trim();
@@ -36,21 +26,20 @@ export function App() {
     setError("");
 
     try {
-      const response = await fetch("/api/chat", {
+      const response = await fetch(API_ROUTES.chat, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [...payloadMessages, { role: "user", content }],
-        }),
+        body: JSON.stringify({ messages: nextMessages } satisfies ChatRequest),
       });
 
-      const data = await response.json();
+      const data = (await response.json()) as ChatResponse | ErrorResponse;
 
       if (!response.ok) {
-        throw new Error(data.error || "请求失败");
+        throw new Error("error" in data ? data.error : "请求失败");
       }
 
-      setMessages([...nextMessages, { role: "assistant", content: data.reply }]);
+      const { reply } = data as ChatResponse;
+      setMessages([...nextMessages, { role: "assistant", content: reply }]);
       requestAnimationFrame(() => {
         listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
       });
@@ -80,7 +69,7 @@ export function App() {
 
               <div ref={listRef} className="message-list">
                 <Space direction="vertical" size={12} style={{ width: "100%" }}>
-                  {messages.map((message, index) => (
+                  {displayedMessages.map((message, index) => (
                     <Flex
                       key={`${message.role}-${index}`}
                       justify={message.role === "user" ? "flex-end" : "flex-start"}

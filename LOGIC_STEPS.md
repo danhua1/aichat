@@ -2,11 +2,12 @@
 
 ## 1. 整体结构
 
-当前项目由三部分组成：
+当前项目由四部分组成：
 
-- 前端页面：`src/App.tsx`
-- API 服务：`src/server.ts`
-- LangChain 模型封装：`src/chat.ts`
+- 前端页面：`apps/web/src/App.tsx`
+- API 服务：`apps/api/src/server.ts`
+- 共享契约：`packages/shared/src/index.ts`
+- LangChain 模型封装：`packages/ai-core/src/index.ts`
 
 它们之间的调用关系是：
 
@@ -21,7 +22,7 @@
 
 ## 2. 前端页面逻辑
 
-文件：`src/App.tsx`
+文件：`apps/web/src/App.tsx`
 
 ### 2.1 初始化消息
 页面启动时会先放入一条 assistant 欢迎语，作为默认首屏展示。
@@ -79,7 +80,7 @@
 
 ## 3. 服务端逻辑
 
-文件：`src/server.ts`
+文件：`apps/api/src/server.ts`
 
 ### 3.1 服务启动
 服务端通过 Node 原生 `http` 模块启动一个本地 HTTP 服务。
@@ -98,8 +99,6 @@ const port = Number(process.env.PORT || 3010);
 - HTTP 状态码
 - JSON 字符串内容
 - CORS 相关响应头
-
-这样前端在不同端口访问 API 时不会被浏览器拦截。
 
 ### 3.3 读取请求体
 `readBody()` 会把 POST 请求体内容拼接成字符串，供后续 `JSON.parse()` 使用。
@@ -127,8 +126,6 @@ const port = Number(process.env.PORT || 3010);
 }
 ```
 
-用于确认服务端是否正常运行。
-
 #### 3.4.3 处理聊天请求
 如果请求是：
 
@@ -152,13 +149,7 @@ const port = Number(process.env.PORT || 3010);
 ```
 
 #### 3.4.4 未命中路由
-如果不是已支持的路由，则返回 404：
-
-```json
-{
-  "error": "Not found"
-}
-```
+如果不是已支持的路由，则返回 404。
 
 #### 3.4.5 异常处理
 如果执行过程中报错：
@@ -167,30 +158,17 @@ const port = Number(process.env.PORT || 3010);
 2. 提取错误信息
 3. 返回 500
 
-返回结构：
-
-```json
-{
-  "error": "错误信息"
-}
-```
-
 ---
 
 ## 4. LangChain 调用逻辑
 
-文件：`src/chat.ts`
+文件：`packages/ai-core/src/index.ts`
 
 ### 4.1 读取模型配置
 通过环境变量读取：
 
 - `DEEPSEEK_API_KEY`
 - `DEEPSEEK_MODEL`
-
-其中：
-
-- 如果没有设置 `DEEPSEEK_MODEL`，默认使用 `deepseek-v4-pro`
-- 如果没有设置 `DEEPSEEK_API_KEY`，直接抛错
 
 ### 4.2 创建模型实例
 `createModel()` 会创建一个 `ChatOpenAI` 实例，并把 DeepSeek 当作 OpenAI-compatible 接口来调用。
@@ -221,26 +199,7 @@ const port = Number(process.env.PORT || 3010);
 
 ---
 
-## 5. 一次完整问答流程
-
-下面是一轮真实调用的执行顺序：
-
-1. 用户在 React 页面输入“请介绍一下 LangChain”
-2. 前端把这条消息加入 `messages`
-3. 前端请求 `POST /api/chat`
-4. 服务端收到请求并解析 `messages`
-5. 服务端补上 system 提示词
-6. 服务端调用 `src/chat.ts` 中的 `chat()`
-7. `chat()` 创建 DeepSeek 模型实例
-8. `chat()` 调用 LangChain 模型接口
-9. DeepSeek 返回结果
-10. 服务端返回 `{ "reply": "..." }`
-11. 前端把回复加入消息列表
-12. 页面展示最新 assistant 消息
-
----
-
-## 6. 当前多轮对话为什么能成立
+## 5. 当前多轮对话为什么能成立
 
 多轮聊天成立的关键，不是后端自动记忆，而是：
 
@@ -248,35 +207,3 @@ const port = Number(process.env.PORT || 3010);
 - 后端再把这份历史消息全部交给 LangChain 模型
 
 也就是说，当前“记忆”是由前端维护的，不是服务端持久化保存的。
-
----
-
-## 7. 当前实现的边界
-
-当前实现是一个最小可用版本，具备：
-
-- 单页面问询
-- 多轮聊天
-- LangChain + DeepSeek 调用
-- 错误提示
-- 加载状态
-
-但目前还没有：
-
-- 聊天记录持久化
-- 流式输出
-- 历史会话列表
-- 用户身份体系
-- 服务端会话隔离
-
----
-
-## 8. 后续可扩展方向
-
-如果继续演进，可以考虑：
-
-1. 增加本地会话持久化
-2. 增加流式输出
-3. 增加左侧历史会话列表
-4. 接入知识库检索（RAG）
-5. 增加服务端 session 管理

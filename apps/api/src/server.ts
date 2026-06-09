@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { createServer } from "node:http";
-import { chat, type ChatTurn, getModelName } from "./chat";
+import { API_ROUTES, isChatRequest, type ChatResponse, type ErrorResponse, type ChatTurn } from "@langchain-demo/shared";
+import { chat, getModelName } from "@langchain-demo/ai-core";
 
 const port = Number(process.env.PORT || 3010);
 
@@ -17,6 +18,12 @@ function json(data: unknown, status = 200) {
   };
 }
 
+function sendJson(res: import("node:http").ServerResponse, data: unknown, status = 200) {
+  const response = json(data, status);
+  res.writeHead(response.status, response.headers);
+  res.end(response.body);
+}
+
 async function readBody(req: import("node:http").IncomingMessage) {
   const chunks: Buffer[] = [];
 
@@ -30,31 +37,25 @@ async function readBody(req: import("node:http").IncomingMessage) {
 const server = createServer(async (req, res) => {
   try {
     if (req.method === "OPTIONS") {
-      const response = json({ ok: true }, 204);
-      res.writeHead(response.status, response.headers);
-      res.end();
+      sendJson(res, { ok: true }, 204);
       return;
     }
 
-    if (req.method === "GET" && req.url === "/health") {
-      const response = json({ ok: true, model: getModelName() });
-      res.writeHead(response.status, response.headers);
-      res.end(response.body);
+    if (req.method === "GET" && req.url === API_ROUTES.health) {
+      sendJson(res, { ok: true, model: getModelName() });
       return;
     }
 
-    if (req.method === "POST" && req.url === "/api/chat") {
+    if (req.method === "POST" && req.url === API_ROUTES.chat) {
       const rawBody = await readBody(req);
       const body = JSON.parse(rawBody || "{}");
-      const messages = Array.isArray(body.messages) ? (body.messages as ChatTurn[]) : [];
 
-      if (messages.length === 0) {
-        const response = json({ error: "messages is required" }, 400);
-        res.writeHead(response.status, response.headers);
-        res.end(response.body);
+      if (!isChatRequest(body) || body.messages.length === 0) {
+        sendJson(res, { error: "messages is required" } satisfies ErrorResponse, 400);
         return;
       }
 
+      const messages: ChatTurn[] = body.messages;
       const reply = await chat([
         {
           role: "system",
@@ -63,20 +64,14 @@ const server = createServer(async (req, res) => {
         ...messages,
       ]);
 
-      const response = json({ reply });
-      res.writeHead(response.status, response.headers);
-      res.end(response.body);
+      sendJson(res, { reply } satisfies ChatResponse);
       return;
     }
 
-    const response = json({ error: "Not found" }, 404);
-    res.writeHead(response.status, response.headers);
-    res.end(response.body);
+    sendJson(res, { error: "Not found" } satisfies ErrorResponse, 404);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    const response = json({ error: message }, 500);
-    res.writeHead(response.status, response.headers);
-    res.end(response.body);
+    sendJson(res, { error: message } satisfies ErrorResponse, 500);
   }
 });
 

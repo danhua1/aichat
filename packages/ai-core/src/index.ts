@@ -1,11 +1,8 @@
-import "dotenv/config";
 import { AIMessage, HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { ChatOpenAI } from "@langchain/openai";
+import type { ChatTurn } from "@langchain-demo/shared";
 
-export type ChatTurn = {
-  role: "user" | "assistant" | "system";
-  content: string;
-};
+export type { ChatTurn } from "@langchain-demo/shared";
 
 export function getModelName() {
   return process.env.DEEPSEEK_MODEL?.trim() || "deepseek-v4-pro";

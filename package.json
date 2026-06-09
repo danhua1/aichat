@@ -1,29 +1,16 @@
 {
-  "name": "langchain-demo",
+  "name": "langchain-workspace",
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.12.1",
   "scripts": {
-    "demo": "tsx src/demo.ts",
-    "api": "tsx src/server.ts",
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@langchain/core": "^0.3.80",
-    "@langchain/openai": "^0.6.17",
-    "antd": "^5.28.0",
-    "dotenv": "^16.6.1",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1"
-  },
-  "devDependencies": {
-    "@types/react": "^19.1.10",
-    "@types/react-dom": "^19.1.7",
-    "@vitejs/plugin-react": "^4.7.0",
-    "tsx": "^4.20.3",
-    "typescript": "^5.9.3",
-    "vite": "^6.4.3"
+    "dev": "pnpm --filter @langchain-demo/web dev",
+    "api": "pnpm --filter @langchain-demo/api dev",
+    "demo": "pnpm --filter @langchain-demo/demo demo",
+    "build": "pnpm --filter @langchain-demo/web build",
+    "preview": "pnpm --filter @langchain-demo/web preview",
+    "dev:all": "pnpm --parallel --filter @langchain-demo/api --filter @langchain-demo/web dev",
+    "typecheck": "pnpm -r typecheck"
   }
 }
