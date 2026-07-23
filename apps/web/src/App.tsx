@@ -4,7 +4,7 @@ import { API_ROUTES, type ChatMessage, type ChatRequest, type ChatRequestMessage
 
 const introMessage: ChatMessage = {
   role: "assistant",
-  content: "你好，我已经连接到 LangChain + DeepSeek。请输入你的问题，我们可以进行多轮对话。",
+  content: "你好，我已经连接到 LangChain 聊天服务。请输入你的问题，我们可以进行多轮对话。",
 };
 
 export function App() {
@@ -54,7 +54,7 @@ export function App() {
     <AntdApp>
       <Layout className="page-layout">
         <Layout.Content className="page-content">
-          <Card className="chat-card" bordered={false}>
+          <Card className="chat-card" variant="borderless">
             <Space direction="vertical" size={20} style={{ width: "100%" }}>
               <div>
                 <Typography.Title level={2} style={{ marginBottom: 8 }}>

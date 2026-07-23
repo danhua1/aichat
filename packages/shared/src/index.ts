@@ -1,5 +1,5 @@
 export type ChatRole = "system" | "user" | "assistant";
-export type ChatRequestRole = "user" | "assistant";
+export type ChatRequestRole = Exclude<ChatRole, "system">;
 
 export interface ChatMessage {
   role: ChatRole;
@@ -10,8 +10,6 @@ export interface ChatRequestMessage {
   role: ChatRequestRole;
   content: string;
 }
-
-export type ChatTurn = ChatMessage;
 
 export interface ChatRequest {
   messages: ChatRequestMessage[];

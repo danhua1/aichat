@@ -2,7 +2,7 @@ import "dotenv/config";
 import { StringOutputParser } from "@langchain/core/output_parsers";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { RunnableSequence } from "@langchain/core/runnables";
-import { createModel, getModelName } from "@langchain-demo/ai-core";
+import { createModel, getBaseUrl, getModelName } from "@langchain-demo/ai-core";
 
 function printSection(title: string) {
   console.log(`\n=== ${title} ===`);
@@ -83,7 +83,7 @@ async function runTwoStepSequence() {
 
 async function main() {
   console.log(`Using model: ${getModelName()}`);
-  console.log("Base URL: https://api.deepseek.com");
+  console.log(`Base URL: ${getBaseUrl()}`);
 
   await runPromptChain();
   await runChatTemplateExample();

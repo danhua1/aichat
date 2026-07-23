@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { createServer } from "node:http";
-import { API_ROUTES, isChatRequest, type ChatResponse, type ErrorResponse, type ChatTurn } from "@langchain-demo/shared";
+import { API_ROUTES, isChatRequest, type ChatResponse, type ErrorResponse, type ChatMessage } from "@langchain-demo/shared";
 import { chat, getModelName } from "@langchain-demo/ai-core";
 
 const port = Number(process.env.PORT || 3010);
@@ -55,7 +55,7 @@ const server = createServer(async (req, res) => {
         return;
       }
 
-      const messages: ChatTurn[] = body.messages;
+      const messages: ChatMessage[] = body.messages;
       const reply = await chat([
         {
           role: "system",

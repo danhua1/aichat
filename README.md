@@ -1,6 +1,6 @@
 # LangChain pnpm Workspace Monorepo
 
-这是一个基于 `pnpm workspace` 的 TypeScript Monorepo，用来演示 LangChain + DeepSeek 的多种运行形态：React 前端、Node API、CLI demo，以及前后端共享契约与服务端 AI 核心封装。
+这是一个基于 `pnpm workspace` 的 TypeScript Monorepo，用来演示 LangChain + OpenAI-compatible API 的多种运行形态：React 前端、Node API、CLI demo，以及前后端共享契约与服务端 AI 核心封装。
 
 ## 项目结构
 
@@ -12,7 +12,7 @@ langchain/
 │  └─ demo/                # CLI 示例
 ├─ packages/
 │  ├─ shared/              # 共享类型、DTO、路由常量
-│  └─ ai-core/             # 服务端 AI / LangChain / DeepSeek 封装
+│  └─ ai-core/             # 服务端 AI / LangChain / OpenAI-compatible 封装
 ├─ docs/
 │  └─ pnpm-workspace-migration.md
 ├─ pnpm-workspace.yaml
@@ -75,9 +75,12 @@ langchain/
 ```env
 DEEPSEEK_API_KEY=your_api_key
 DEEPSEEK_MODEL=deepseek-v4-pro
+DEEPSEEK_BASE_URL=https://api.unsnow.org/v1
 ```
 
-`DEEPSEEK_MODEL` 可选，默认值为 `deepseek-v4-pro`。
+- `DEEPSEEK_API_KEY`：必填，从配置文件读取
+- `DEEPSEEK_MODEL`：可选，默认 `deepseek-v4-pro`
+- `DEEPSEEK_BASE_URL`：可选，默认 `https://api.unsnow.org/v1`（客户端会再拼 `/chat/completions`）
 
 ## 安装依赖
 
@@ -139,7 +142,7 @@ pnpm typecheck
 2. 前端把历史消息发送到 `/api/chat`
 3. `apps/api` 解析请求并补充 system 提示词
 4. `apps/api` 调用 `packages/ai-core`
-5. `packages/ai-core` 使用 LangChain + DeepSeek 获取回复
+5. `packages/ai-core` 使用 LangChain + OpenAI-compatible 接口获取回复
 6. API 返回 `{ reply }`
 7. 前端将回复追加到消息列表
 

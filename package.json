@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=18.18"
+  },
   "scripts": {
     "dev": "pnpm --filter @langchain-demo/web dev",
     "api": "pnpm --filter @langchain-demo/api dev",
@@ -12,5 +15,10 @@
     "preview": "pnpm --filter @langchain-demo/web preview",
     "dev:all": "pnpm --parallel --filter @langchain-demo/api --filter @langchain-demo/web dev",
     "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.1",
+    "tsx": "^4.20.3",
+    "typescript": "^5.9.3"
   }
 }

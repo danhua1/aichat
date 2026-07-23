@@ -14,7 +14,7 @@
 1. 用户在 React 页面输入问题
 2. 前端把当前问题和历史消息一起发送到 `/api/chat`
 3. Node 服务端接收请求并做基础校验
-4. 服务端调用 `chat()` 执行 LangChain + DeepSeek 推理
+4. 服务端调用 `chat()` 执行 LangChain 推理
 5. 服务端把回复结果返回给前端
 6. 前端将回复追加到消息列表，形成多轮对话
 
@@ -167,18 +167,19 @@ const port = Number(process.env.PORT || 3010);
 ### 4.1 读取模型配置
 通过环境变量读取：
 
-- `DEEPSEEK_API_KEY`
-- `DEEPSEEK_MODEL`
+- `DEEPSEEK_API_KEY`（必填）
+- `DEEPSEEK_MODEL`（可选，默认 `deepseek-v4-pro`）
+- `DEEPSEEK_BASE_URL`（可选，默认 `https://api.unsnow.org/v1`）
 
 ### 4.2 创建模型实例
-`createModel()` 会创建一个 `ChatOpenAI` 实例，并把 DeepSeek 当作 OpenAI-compatible 接口来调用。
+`createModel()` 会创建一个 `ChatOpenAI` 实例，调用 OpenAI-compatible 接口（完整路径为 `{baseURL}/chat/completions`）。
 
 关键配置包括：
 
 - `model`
 - `temperature`
 - `apiKey`
-- `baseURL: https://api.deepseek.com`
+- `baseURL: https://api.unsnow.org/v1`
 
 ### 4.3 转换消息格式
 `toLangChainMessages()` 会把前端传来的消息结构转换成 LangChain 需要的消息对象：

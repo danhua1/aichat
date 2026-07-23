@@ -11,10 +11,5 @@
     "@langchain-demo/ai-core": "workspace:*",
     "@langchain/core": "^0.3.80",
     "dotenv": "^16.6.1"
-  },
-  "devDependencies": {
-    "@types/node": "^24.0.1",
-    "tsx": "^4.20.3",
-    "typescript": "^5.9.3"
   }
 }
